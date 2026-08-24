@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { researchThemes } from "../content/work";
 import { toolsAndMethods } from "../content/instruments";
 import { presentations } from "../content/presentations";
-import { navItems, heroLinks, contactItems, headshot } from "../content/profile";
+import { navItems, heroLinks, contactItems, headshot, lastUpdated } from "../content/profile";
 
 // A preview panel is only worth rendering when there is something to show:
 // a live embed, or an image whose src has actually been supplied.
@@ -540,7 +540,6 @@ export default function GeoPortfolio() {
           }
           .project-card { padding: 18px 16px 14px !important; }
           .hero-links { gap: 16px !important; }
-          .scroll-indicator { display: none !important; }
           .coord-label { flex-wrap: wrap; }
           .talk-item { gap: 12px !important; padding: 15px 0 !important; }
         }
@@ -584,9 +583,12 @@ export default function GeoPortfolio() {
       </nav>
 
       {/* ── Hero ─────────────────────────────────────────── */}
+      {/* The top padding keeps the hero clear of the fixed nav. Without it,
+          centring the content in a short browser window pushed the "seeking
+          doctoral positions" banner up underneath the nav bar. */}
       <header className="hero-section" style={{
         minHeight: "100vh", display: "flex", flexDirection: "column",
-        justifyContent: "center", padding: "0 10vw",
+        justifyContent: "center", padding: "96px 10vw 48px",
         position: "relative", overflow: "hidden",
       }}>
         <ContourBackground />
@@ -656,6 +658,10 @@ export default function GeoPortfolio() {
               at <a href="https://enodia.us" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Enodia</a>,
               Research Associate at Northeastern University&apos;s <a href="https://sdslab.io" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Sustainability and Data Sciences Lab</a>,
               and Research Assistant in the <a href="https://geoai-earth-observation-research-group.github.io/website/" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>GeoAI and Earth Observation Research Group</a> at George Mason University.
+              {" "}
+              <span style={{ color: "var(--text-dim)", fontSize: "0.9em" }}>
+                ({lastUpdated})
+              </span>
             </p>
 
             <div className={`hero-links ${loaded ? "fade-up delay-5" : ""}`} style={{
@@ -717,21 +723,6 @@ export default function GeoPortfolio() {
           </div>
         </div>
 
-        {/* Scroll indicator */}
-        <div className={`scroll-indicator ${loaded ? "fade-in delay-6" : ""}`} style={{
-          position: "absolute", bottom: 36, left: "50%", transform: "translateX(-50%)",
-          display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-        }}>
-          <span style={{
-            fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.58rem",
-            color: "var(--text-dim)", letterSpacing: "0.15em", textTransform: "uppercase",
-          }}>
-            Scroll
-          </span>
-          <div style={{
-            width: 1, height: 28, background: "linear-gradient(to bottom, var(--accent-moss), transparent)",
-          }} />
-        </div>
       </header>
 
       {/* ── Work Section ─────────────────────────────────── */}
