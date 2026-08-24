@@ -466,21 +466,27 @@ export default function GeoPortfolio() {
 
         /* ── Narrowed desktop / laptop windows ───
            Keep the photo beside the text rather than letting it wrap: the
-           text column absorbs the squeeze and the bio just gets narrower. */
+           text column absorbs the squeeze and the bio just gets narrower.
+           Only the column basis changes here; the photo itself is sized by
+           the clamp() on the element, so it scales continuously. */
         @media (max-width: 1100px) and (min-width: 769px) {
           .hero-aside { flex: 0 1 300px !important; }
-          .hero-portrait img { width: 158px !important; height: 158px !important; }
         }
         @media (max-width: 900px) and (min-width: 769px) {
-          .hero-aside { flex: 0 0 200px !important; }
-          .hero-portrait img { width: 136px !important; height: 136px !important; }
+          .hero-aside { flex: 0 0 240px !important; }
         }
 
         /* ── Responsive: Tablet (768px and below) ─── */
         @media (max-width: 768px) {
           .nav-links { gap: 16px !important; }
           .nav-link { font-size: 0.85rem; }
-          .hero-section { padding: 0 6vw !important; }
+          /* Stacked hero is taller than the viewport, and centring it made it
+             overflow upward under the fixed nav. Anchor to the top instead and
+             pad below the nav. */
+          .hero-section {
+            padding: 104px 6vw 56px !important;
+            justify-content: flex-start !important;
+          }
           .hero-inner { flex-direction: column !important; }
           .hero-text { max-width: 100% !important; flex: 1 1 100% !important; }
           /* Photo moves above the heading, centred; landscape drops away. */
@@ -489,9 +495,11 @@ export default function GeoPortfolio() {
             flex: 0 0 auto !important;
             width: 100% !important;
             min-width: 0 !important;
-            gap: 0 !important;
           }
-          .hero-portrait img { width: 140px !important; height: 140px !important; }
+          .hero-portrait img {
+            width: clamp(160px, 40vw, 230px) !important;
+            height: clamp(160px, 40vw, 230px) !important;
+          }
           .hero-landscape { display: none !important; }
           .section-padding { padding-left: 6vw !important; padding-right: 6vw !important; }
           .project-card { padding: 22px 20px 18px !important; }
@@ -521,7 +529,7 @@ export default function GeoPortfolio() {
           .nav-bar { padding: 12px 20px !important; }
           .nav-links { display: none !important; }
           .hero-section {
-            padding: 0 5vw !important;
+            padding: 88px 5vw 48px !important;
             min-height: 90vh !important;
           }
           .section-padding {
@@ -534,7 +542,6 @@ export default function GeoPortfolio() {
           .hero-links { gap: 16px !important; }
           .scroll-indicator { display: none !important; }
           .coord-label { flex-wrap: wrap; }
-          .hero-portrait img { width: 124px !important; height: 124px !important; }
           .talk-item { gap: 12px !important; padding: 15px 0 !important; }
         }
       `}</style>
@@ -583,6 +590,18 @@ export default function GeoPortfolio() {
         position: "relative", overflow: "hidden",
       }}>
         <ContourBackground />
+        {/* Landscape sketch as decoration, anchored to the lower right and out
+            of the flex flow entirely, so it has no say in where the photo
+            sits. Hidden below 768px by the existing .hero-landscape rule. */}
+        <div className="hero-landscape" style={{
+          position: "absolute", right: "8vw", bottom: "2vh",
+          /* The 50vh term keeps the sketch clear of the vertically-centred
+             photo in short browser windows, where a width-only cap collides. */
+          width: "min(30vw, 400px, 50vh)", zIndex: 0, pointerEvents: "none",
+          display: "flex", justifyContent: "flex-end",
+        }}>
+          <MaineLandscape style={{ opacity: 0.9 }} />
+        </div>
         <div className="hero-inner" style={{
           position: "relative", zIndex: 1,
           display: "flex", justifyContent: "space-between", alignItems: "center",
@@ -664,14 +683,16 @@ export default function GeoPortfolio() {
             </div>
           </div>
 
-          {/* Right: header photo above the hand-sketched Maine landscape.
-              Below 768px this column moves above the name (see .hero-aside in
-              the media queries) and the landscape is hidden, leaving just the
-              photo centred over the heading. */}
+          {/* Right: header photo, and nothing else. The photo is the only
+              thing in this column so that centring it vertically actually
+              centres the photo — when the landscape sketch shared the column,
+              the pair was centred as a group and the photo sat high.
+              Below 768px this column moves above the heading (see .hero-aside
+              in the media queries). */}
           <div className={`hero-aside ${loaded ? "fade-in delay-5" : ""}`} style={{
-            flex: "0 1 440px", display: "flex", flexDirection: "column",
+            flex: "0 1 360px", display: "flex",
             justifyContent: "center", alignItems: "center",
-            minWidth: 220, gap: 30,
+            minWidth: 200,
           }}>
             {/* Renders only once headshot.src is set in app/content/profile.js,
                 so no broken image can ship. */}
@@ -681,7 +702,8 @@ export default function GeoPortfolio() {
                   src={headshot.src}
                   alt={headshot.alt}
                   style={{
-                    width: 190, height: 190,
+                    width: "clamp(180px, 17vw, 300px)",
+                    height: "clamp(180px, 17vw, 300px)",
                     objectFit: "cover", objectPosition: "center",
                     borderRadius: "50%",
                     border: "1px solid var(--border-subtle)",
@@ -692,11 +714,6 @@ export default function GeoPortfolio() {
                 />
               </div>
             )}
-            <div className="hero-landscape" style={{
-              width: "100%", display: "flex", justifyContent: "center",
-            }}>
-              <MaineLandscape style={{ opacity: 0.9 }} />
-            </div>
           </div>
         </div>
 

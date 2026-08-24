@@ -3,8 +3,7 @@
 //   link — may be null where there is no public source
 //   year — may be null/omitted; the year is simply not rendered when absent
 //
-// TODO(justin): the four entries below have no year set yet. Fill them in and
-// add source links where the repos are public.
+// Ordered newest first.
 
 export const toolsAndMethods = [
   { name: "Nighttime Lights Outage Pipeline", desc: "Python and Google Earth Engine pipeline over VIIRS Black Marble and EAGLE-I outage data, with a companion script for reconciling PSPS circuit geometry against county-level aggregates", link: null, year: "2026" },
