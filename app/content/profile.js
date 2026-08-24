@@ -25,7 +25,7 @@ export const heroLinks = [
 // To enable: drop the image in public/images/ and set `src` below, e.g.
 //   src: "/images/justin-headshot.jpg"
 export const headshot = {
-  src: null,
+  src: "/images/justin-headshot.jpg",
   alt: "Justin Guthrie",
 };
 
