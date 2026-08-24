@@ -14,7 +14,7 @@ export const heroLinks = [
   { label: "ORCID", href: "https://orcid.org/0009-0009-9133-6135" },
   { label: "Google Scholar", href: "https://scholar.google.com/citations?user=FuLTzusAAAAJ&hl=en" },
   { label: "LinkedIn", href: "https://linkedin.com/in/justinmguthrie" },
-  { label: "CV", href: "/JGuthrie_CV.pdf" },
+  { label: "CV", href: "/JGuthrie_Aug2026_Resume.pdf" },
 ];
 
 // Shown at the end of the intro paragraph. Bump this when the CV is replaced.
