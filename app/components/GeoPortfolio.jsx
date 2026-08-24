@@ -464,6 +464,18 @@ export default function GeoPortfolio() {
           border-bottom-color: var(--accent-amber);
         }
 
+        /* ── Narrowed desktop / laptop windows ───
+           Keep the photo beside the text rather than letting it wrap: the
+           text column absorbs the squeeze and the bio just gets narrower. */
+        @media (max-width: 1100px) and (min-width: 769px) {
+          .hero-aside { flex: 0 1 300px !important; }
+          .hero-portrait img { width: 158px !important; height: 158px !important; }
+        }
+        @media (max-width: 900px) and (min-width: 769px) {
+          .hero-aside { flex: 0 0 200px !important; }
+          .hero-portrait img { width: 136px !important; height: 136px !important; }
+        }
+
         /* ── Responsive: Tablet (768px and below) ─── */
         @media (max-width: 768px) {
           .nav-links { gap: 16px !important; }
@@ -471,6 +483,15 @@ export default function GeoPortfolio() {
           .hero-section { padding: 0 6vw !important; }
           .hero-inner { flex-direction: column !important; }
           .hero-text { max-width: 100% !important; flex: 1 1 100% !important; }
+          /* Photo moves above the heading, centred; landscape drops away. */
+          .hero-aside {
+            order: -1 !important;
+            flex: 0 0 auto !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            gap: 0 !important;
+          }
+          .hero-portrait img { width: 140px !important; height: 140px !important; }
           .hero-landscape { display: none !important; }
           .section-padding { padding-left: 6vw !important; padding-right: 6vw !important; }
           .project-card { padding: 22px 20px 18px !important; }
@@ -513,7 +534,7 @@ export default function GeoPortfolio() {
           .hero-links { gap: 16px !important; }
           .scroll-indicator { display: none !important; }
           .coord-label { flex-wrap: wrap; }
-          .hero-portrait img { width: 92px !important; height: 92px !important; }
+          .hero-portrait img { width: 124px !important; height: 124px !important; }
           .talk-item { gap: 12px !important; padding: 15px 0 !important; }
         }
       `}</style>
@@ -568,27 +589,7 @@ export default function GeoPortfolio() {
           gap: 40, flexWrap: "wrap",
         }}>
           {/* Left: text content */}
-          <div className="hero-text" style={{ maxWidth: 600, flex: "1 1 400px" }}>
-            {/* Header photo — renders only once headshot.src is set in
-                app/content/profile.js, so no placeholder can ship. */}
-            {headshot.src && (
-              <div className={`hero-portrait ${loaded ? "fade-in" : ""}`} style={{ marginBottom: 24 }}>
-                <img
-                  src={headshot.src}
-                  alt={headshot.alt}
-                  style={{
-                    width: 116, height: 116,
-                    objectFit: "cover", objectPosition: "center top",
-                    borderRadius: "50%",
-                    border: "1px solid var(--border-subtle)",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
-                    filter: "saturate(0.85) brightness(0.97) sepia(0.06)",
-                    display: "block",
-                  }}
-                />
-              </div>
-            )}
-
+          <div className="hero-text" style={{ maxWidth: 600, flex: "1 1 360px", minWidth: 0 }}>
             {/* PhD banner */}
             <div className={loaded ? "fade-up" : ""} style={{
               fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.62rem",
@@ -663,12 +664,39 @@ export default function GeoPortfolio() {
             </div>
           </div>
 
-          {/* Right: hand-sketched Maine landscape */}
-          <div className={`hero-landscape ${loaded ? "fade-in delay-5" : ""}`} style={{
-            flex: "0 1 480px", display: "flex", justifyContent: "center",
-            alignItems: "center", minWidth: 340,
+          {/* Right: header photo above the hand-sketched Maine landscape.
+              Below 768px this column moves above the name (see .hero-aside in
+              the media queries) and the landscape is hidden, leaving just the
+              photo centred over the heading. */}
+          <div className={`hero-aside ${loaded ? "fade-in delay-5" : ""}`} style={{
+            flex: "0 1 440px", display: "flex", flexDirection: "column",
+            justifyContent: "center", alignItems: "center",
+            minWidth: 220, gap: 30,
           }}>
-            <MaineLandscape style={{ opacity: 0.9 }} />
+            {/* Renders only once headshot.src is set in app/content/profile.js,
+                so no broken image can ship. */}
+            {headshot.src && (
+              <div className="hero-portrait">
+                <img
+                  src={headshot.src}
+                  alt={headshot.alt}
+                  style={{
+                    width: 190, height: 190,
+                    objectFit: "cover", objectPosition: "center",
+                    borderRadius: "50%",
+                    border: "1px solid var(--border-subtle)",
+                    boxShadow: "0 6px 26px rgba(0,0,0,0.35)",
+                    filter: "saturate(0.85) brightness(0.97) sepia(0.06)",
+                    display: "block",
+                  }}
+                />
+              </div>
+            )}
+            <div className="hero-landscape" style={{
+              width: "100%", display: "flex", justifyContent: "center",
+            }}>
+              <MaineLandscape style={{ opacity: 0.9 }} />
+            </div>
           </div>
         </div>
 
