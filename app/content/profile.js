@@ -3,21 +3,36 @@
 
 export const navItems = [
   { label: "Work", id: "work" },
+  { label: "Presentations", id: "presentations" },
   { label: "Instruments", id: "instruments" },
-  { label: "Trajectory", id: "trajectory" },
   { label: "About", id: "about" },
 ];
 
+// `note` renders as small dim text after the link. Used for the CV date so
+// the date lives in data rather than in the filename.
 export const heroLinks = [
   { label: "GitHub", href: "https://github.com/justing0909" },
   { label: "ORCID", href: "https://orcid.org/0009-0009-9133-6135" },
+  { label: "Google Scholar", href: "https://scholar.google.com/citations?user=FuLTzusAAAAJ&hl=en" },
   { label: "LinkedIn", href: "https://linkedin.com/in/justinmguthrie" },
-  { label: "CV", href: "/JGuthrie_Resume_Mar2026.pdf" },
+  { label: "CV", href: "/JGuthrie_CV.pdf", note: "Updated July 2026" },
 ];
+
+// ── Header photo ────────────────────────────────────────────────────────
+// The markup and styling are in place; the photo renders only when `src` is
+// set, so nothing broken can ship while the asset is missing.
+//
+// To enable: drop the image in public/images/ and set `src` below, e.g.
+//   src: "/images/justin-headshot.jpg"
+export const headshot = {
+  src: null,
+  alt: "Justin Guthrie",
+};
 
 export const contactItems = [
   { label: "Email", value: "j.guthrie[at]northeastern.edu" },
   { label: "GitHub", value: "github.com/justing0909", href: "https://github.com/justing0909" },
   { label: "LinkedIn", value: "justinmguthrie", href: "https://linkedin.com/in/justinmguthrie" },
+  { label: "Google Scholar", value: "Justin Guthrie", href: "https://scholar.google.com/citations?user=FuLTzusAAAAJ&hl=en" },
   { label: "ORCID", value: "0009-0009-9133-6135", href: "https://orcid.org/0009-0009-9133-6135" },
 ];
