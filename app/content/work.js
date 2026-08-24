@@ -107,7 +107,7 @@ export const researchThemes = [
         tags: ["ArcGIS Online", "Network Analysis", "Cascading Failures", "Customer Discovery", "NSF I-Corps"],
         links: [],
         coord: { lat: "43.6667°N", lon: "70.2500°W", label: "Portland, ME", note: "case study subject" },
-        status: "Active — proprietary methodology",
+        status: "Active · proprietary methodology",
         preview: { type: "image", hint: "Animated simulation still" },
       },
       {
