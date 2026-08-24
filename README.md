@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GeoPortfolio
 
-## Getting Started
+Research portfolio for Justin Guthrie — GIS, GeoAI, earth observation, and
+infrastructure resilience. Live at [jg-geoportfolio.vercel.app](https://jg-geoportfolio.vercel.app).
 
-First, run the development server:
+Work is organized by research question rather than by employer, with each entry
+carrying its own locator coordinates, status, and links to code, preprints, and
+published artifacts.
+
+## Stack
+
+Next.js (App Router, JavaScript) on React 19, deployed to Vercel. No CSS
+framework — styles are a scoped `<style>` block plus inline styles, with fonts
+loaded through `next/font`.
+
+## Layout
+
+```
+app/
+  layout.js                  root layout, fonts, page metadata
+  page.js                    renders <GeoPortfolio />
+  components/
+    GeoPortfolio.jsx         all rendering: hero, sections, cards, SVG artwork
+  content/
+    work.js                  work entries, grouped by research theme
+    instruments.js           tools and pipelines
+    trajectory.js            forward-looking items
+    profile.js               nav items, hero link row, contact block
+public/                      CV PDF, images, icons
+```
+
+## Editing content
+
+Content lives in `app/content/`, not in the component. Adding a project, fixing
+a title, or swapping a link is an edit to a plain data file — no JSX involved.
+Each module documents its object shape at the top.
+
+Two behaviours worth knowing before editing `work.js`:
+
+- **The status badge is derived from the `status` string.** A status containing
+  "active" or "ongoing" renders an `Active` badge; one containing "paper" or
+  "preparation" renders `In Progress`; anything else renders `Completed`. Write
+  the status prose with the badge you want in mind.
+- **`links` must be an array** of `{ label, href }`, even for a single link.
+  A bare object silently renders nothing.
+
+## Development
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+```

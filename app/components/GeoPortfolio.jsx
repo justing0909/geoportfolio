@@ -588,11 +588,11 @@ export default function GeoPortfolio() {
             <p className={loaded ? "fade-up delay-4" : ""} style={{
               fontSize: "1.02rem", color: "var(--text-muted)", maxWidth: 560, lineHeight: 1.85,
             }}>
-              I study how infrastructure systems depend on each other — and how those 
-              hidden connections shape what happens when something breaks. From satellite 
-              embeddings to power grids to rail networks, my work maps the 
-              interdependencies that traditional analysis misses. Currently a GIS Specialist 
-              at <a href="https://enodia.us" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Enodia</a> and 
+              I study how infrastructure systems depend on each other, and how those
+              hidden connections shape what happens when something breaks. From satellite
+              embeddings to power grids to rail networks, my work maps the
+              interdependencies that traditional analysis misses. Currently Co-Founder and GIS Lead
+              at <a href="https://enodia.us" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Enodia</a> and
               Research Associate at Northeastern University's <a href="https://sdslab.io" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Sustainability and Data Sciences Lab</a>.
             </p>
 
@@ -820,7 +820,7 @@ export default function GeoPortfolio() {
                               display: "flex", justifyContent: "flex-end",
                             }}>
                               <a
-                                href={project.links.live}
+                                href={project.links.find(l => l.label === "Live App")?.href || project.links[0]?.href}
                                 target="_blank"
                                 rel="noopener"
                                 className="ext-link"
@@ -924,8 +924,8 @@ export default function GeoPortfolio() {
             Instruments I Build
           </h2>
           <p style={{ fontSize: "0.95rem", color: "var(--text-muted)", lineHeight: 1.8 }}>
-            Software and pipelines developed in the course of research — 
-            tools for automating geospatial workflows, integrating data sources, 
+            Software and pipelines developed in the course of research:
+            tools for automating geospatial workflows, integrating data sources,
             and making information accessible.
           </p>
         </div>
