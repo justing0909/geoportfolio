@@ -558,7 +558,7 @@ export default function GeoPortfolio() {
               to the rest when one part fails. The work runs from satellite embeddings
               through power grids to rail networks. Currently Co-Founder and GIS Lead
               at <a href="https://enodia.us" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Enodia</a>,
-              Research Associate at Northeastern University&apos;s <a href="https://sdslab.io" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Sustainability and Data Sciences Lab</a>,
+              Research Assistant at Northeastern University&apos;s <a href="https://sdslab.io" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Sustainability and Data Sciences Lab</a>,
               and Research Assistant in the <a href="https://geoai-and-earth-observation.github.io/Website/" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>GeoAI and Earth Observation Research Group</a> at George Mason University.
               {" "}
               <span style={{ color: "var(--text-dim)", fontSize: "0.9em" }}>

@@ -204,7 +204,7 @@ export const researchThemes = [
     projects: [
       {
         title: "Defense Industrial Base Geospatial Analysis",
-        role: "Research Associate",
+        role: "Research Data Analyst",
         org: "Defense Industrial Base Institute, Northeastern University",
         year: "2025–Present",
         summary: "StoryMaps that put infrastructure and economic development findings in a form that state and local policymakers can act on, combining quantitative and qualitative analysis across 5+ state engagements. The furthest-along engagement was presented to a state secretary of commerce. Also building the database infrastructure the institute needs as it grows, including handling CUI data across teams. Earlier work built a geodatabase of 300+ U.S. shipyards and repair facilities with 10+ analytical attributes per site, an interactive ArcGIS Dashboard for internal stakeholders, and geospatial data sharing across 20+ users, plus cleaning and visualizing social capital investment data across U.S. metropolitan areas.",
