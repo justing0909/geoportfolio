@@ -24,7 +24,7 @@ export const metadata = {
   description: 'GIS, GeoAI, and infrastructure resilience research portfolio',
   openGraph: {
     title: 'Justin Guthrie | GeoPortfolio',
-    description: 'Mapping what connects — and what breaks.',
+    description: 'Mapping what connects and what breaks.',
     type: 'website',
   },
 };

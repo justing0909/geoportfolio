@@ -5,22 +5,10 @@ import { toolsAndMethods } from "../content/instruments";
 import { presentations } from "../content/presentations";
 import { navItems, heroLinks, contactItems, headshot, lastUpdated } from "../content/profile";
 
-// A preview panel is only worth rendering when there is something to show:
-// a live embed, or an image whose src has actually been supplied.
-const hasPreview = p => !!p && (p.type === "embed" || !!p.src);
-
-// The status badge is derived from the status prose, so that a card's status
-// is written once, in the content file, rather than duplicated as a flag.
-const statusKind = status => {
-  const s = (status || "").toLowerCase();
-  if (s.includes("active") || s.includes("ongoing")) {
-    return { cls: "status-active", label: "Active" };
-  }
-  if (s.includes("paper") || s.includes("preparation") || s.includes("progress")) {
-    return { cls: "status-paper", label: "In Progress" };
-  }
-  return { cls: "status-completed", label: "Completed" };
-};
+// The site lists confirmed work only. Entries flagged `hidden` in
+// app/content/work.js stay in the file but off the page; remove the flag
+// to publish one.
+const isVisible = p => !p.hidden;
 
 // ── Hand-drawn Maine landscape SVG ──────────────────────────────────────
 const MaineLandscape = ({ style }) => (
@@ -117,14 +105,6 @@ const ContourBackground = () => (
   </svg>
 );
 
-const ContourDivider = ({ style }) => (
-  <svg viewBox="0 0 800 40" style={{ width: "100%", maxWidth: 600, height: 40, opacity: 0.2, ...style }}>
-    <path d="M0,20 Q100,8 200,18 Q300,28 400,16 Q500,6 600,22 Q700,32 800,18" fill="none" stroke="#4a5e3e" strokeWidth="1" />
-    <path d="M0,24 Q120,12 220,22 Q320,32 420,20 Q520,10 620,26 Q720,36 800,22" fill="none" stroke="#4a5e3e" strokeWidth="0.6" />
-    <path d="M0,28 Q80,16 200,26 Q340,36 440,22 Q540,12 640,28 Q740,34 800,26" fill="none" stroke="#4a5e3e" strokeWidth="0.4" />
-  </svg>
-);
-
 const CompassRose = ({ size = 32, style }) => (
   <svg viewBox="0 0 100 100" style={{ width: size, height: size, opacity: 0.25, ...style }}>
     <circle cx="50" cy="50" r="48" fill="none" stroke="#c4a24e" strokeWidth="1" />
@@ -136,38 +116,6 @@ const CompassRose = ({ size = 32, style }) => (
     <polygon points="50,8 46,30 54,30" fill="#c4a24e" opacity="0.6" />
     <text x="50" y="4" textAnchor="middle" fill="#c4a24e" fontSize="7" fontFamily="EB Garamond, serif">N</text>
   </svg>
-);
-
-const CoordLabel = ({ lat, lon, label, note }) => (
-  <div className="coord-label" style={{
-    fontFamily: "'IBM Plex Mono', monospace",
-    fontSize: "0.7rem",
-    color: "#7a6b55",
-    letterSpacing: "0.06em",
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 8,
-    flexWrap: "wrap",
-  }}>
-    <span style={{ color: "#c4a24e", opacity: 0.7 }}>◈</span>
-    <span>{lat}, {lon}</span>
-    <span style={{ color: "#5a5244", fontStyle: "italic", fontFamily: "'EB Garamond', serif", fontSize: "0.78rem" }}>
-      — {label}
-    </span>
-    {note && (
-      <span style={{
-        fontSize: "0.6rem",
-        color: "#6b5f4f",
-        background: "rgba(74, 94, 62, 0.12)",
-        padding: "1px 6px",
-        borderRadius: 3,
-        marginLeft: 2,
-      }}>
-        {note}
-      </span>
-    )}
-  </div>
 );
 
 // ── External link component with yellow underline animation ─────────────
@@ -212,7 +160,6 @@ const ExtLink = ({ href, children, style: extraStyle }) => (
 export default function GeoPortfolio() {
   const [scrollY, setScrollY] = useState(0);
   const [loaded, setLoaded] = useState(false);
-  const [expandedCard, setExpandedCard] = useState(null); // "themeId-projectIndex"
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 100);
@@ -258,6 +205,9 @@ export default function GeoPortfolio() {
           --accent-amber: #c4a24e;
           --accent-amber-dim: #a08338;
           --accent-leather: #7a5c3a;
+          /* Plain leather is too dark to read as a 2px rule on --bg-card,
+             so theme III uses this lifted variant for its card accent. */
+          --accent-leather-light: #a07a4a;
           --border-subtle: rgba(74, 94, 62, 0.18);
         }
 
@@ -268,7 +218,7 @@ export default function GeoPortfolio() {
           color: var(--text-body);
           font-family: 'Crimson Pro', serif;
           font-weight: 400;
-          line-height: 1.75;
+          line-height: 1.6;
           overflow-x: hidden;
         }
 
@@ -321,46 +271,19 @@ export default function GeoPortfolio() {
           cursor: default;
         }
 
-        .project-card {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 3px;
-          padding: 28px 28px 22px;
-          transition: all 0.4s ease;
-          position: relative;
+        /* Work entries: one left-justified column, packed tight. The only
+           ornament is a 2px rule in the theme's colour, set inline from the
+           theme's accent value in app/content/work.js, so a reader can still
+           tell the three categories apart at a glance. */
+        .work-item {
+          border-left: 2px solid var(--border-subtle);
+          padding-left: 14px;
+          margin-bottom: 15px;
         }
-        .project-card::before {
-          content: '';
-          position: absolute;
-          top: 0; left: 0;
-          width: 3px; height: 100%;
-          background: var(--accent-moss);
-          opacity: 0;
-          transition: opacity 0.4s;
-          border-radius: 3px 0 0 3px;
-        }
-        .project-card:hover {
-          background: var(--bg-card-hover);
-          border-color: rgba(74, 94, 62, 0.3);
-          box-shadow: 0 6px 28px rgba(0,0,0,0.25);
-        }
-        .project-card:hover::before { opacity: 1; }
-
-        .status-badge {
-          font-family: 'IBM Plex Mono', monospace;
-          font-size: 0.58rem;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-          padding: 3px 8px;
-          border-radius: 2px;
-          display: inline-block;
-        }
-        .status-active { background: rgba(74, 94, 62, 0.2); color: var(--accent-moss-light); }
-        .status-completed { background: rgba(122, 92, 58, 0.15); color: var(--accent-leather); }
-        .status-paper { background: rgba(196, 162, 78, 0.12); color: var(--accent-amber-dim); }
+        .work-item:last-child { margin-bottom: 0; }
 
         .tool-item {
-          padding: 16px 20px;
+          padding: 7px 0 7px 14px;
           border-left: 2px solid var(--border-subtle);
           transition: all 0.3s;
         }
@@ -372,15 +295,16 @@ export default function GeoPortfolio() {
         .talk-item {
           display: flex;
           align-items: flex-start;
-          gap: 18px;
-          padding: 18px 0;
+          gap: 12px;
+          padding: 9px 0;
           border-bottom: 1px solid rgba(74, 94, 62, 0.1);
         }
         .talk-item:last-child { border-bottom: none; }
+        .talk-item:first-child { padding-top: 0; }
         .talk-marker {
-          width: 7px; height: 7px;
+          width: 6px; height: 6px;
           border-radius: 50%;
-          margin-top: 10px;
+          margin-top: 8px;
           flex-shrink: 0;
           background: var(--accent-amber);
         }
@@ -484,7 +408,7 @@ export default function GeoPortfolio() {
              overflow upward under the fixed nav. Anchor to the top instead and
              pad below the nav. */
           .hero-section {
-            padding: 104px 6vw 56px !important;
+            padding: 100px 5vw 40px !important;
             justify-content: flex-start !important;
           }
           .hero-inner { flex-direction: column !important; }
@@ -501,11 +425,10 @@ export default function GeoPortfolio() {
             height: clamp(160px, 40vw, 230px) !important;
           }
           .hero-landscape { display: none !important; }
-          .section-padding { padding-left: 6vw !important; padding-right: 6vw !important; }
-          .project-card { padding: 22px 20px 18px !important; }
+          .section-padding { padding-left: 5vw !important; padding-right: 5vw !important; }
           .footer-grid {
             flex-direction: column !important;
-            gap: 40px !important;
+            gap: 24px !important;
           }
           .footer-contact {
             text-align: left !important;
@@ -514,14 +437,6 @@ export default function GeoPortfolio() {
           .footer-contact > div {
             align-items: flex-start !important;
           }
-          .card-header {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 6px !important;
-          }
-          .card-meta {
-            align-self: flex-start !important;
-          }
         }
 
         /* ── Responsive: Mobile (480px and below) ─── */
@@ -529,19 +444,20 @@ export default function GeoPortfolio() {
           .nav-bar { padding: 12px 20px !important; }
           .nav-links { display: none !important; }
           .hero-section {
-            padding: 88px 5vw 48px !important;
+            padding: 92px 4vw 36px !important;
             min-height: 90vh !important;
           }
           .section-padding {
-            padding-left: 5vw !important;
-            padding-right: 5vw !important;
-            padding-top: 60px !important;
-            padding-bottom: 60px !important;
+            padding-left: 4vw !important;
+            padding-right: 4vw !important;
+            padding-top: 32px !important;
+            padding-bottom: 32px !important;
           }
-          .project-card { padding: 18px 16px 14px !important; }
           .hero-links { gap: 16px !important; }
-          .coord-label { flex-wrap: wrap; }
           .talk-item { gap: 12px !important; padding: 15px 0 !important; }
+          /* Below 480px the viewport is narrower than the 320px track plus
+             padding, so force a single column rather than let it overflow. */
+          .work-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
 
@@ -588,7 +504,7 @@ export default function GeoPortfolio() {
           doctoral positions" banner up underneath the nav bar. */}
       <header className="hero-section" style={{
         minHeight: "100vh", display: "flex", flexDirection: "column",
-        justifyContent: "center", padding: "96px 10vw 48px",
+        justifyContent: "center", padding: "92px 4vw 40px",
         position: "relative", overflow: "hidden",
       }}>
         <ContourBackground />
@@ -611,25 +527,12 @@ export default function GeoPortfolio() {
         }}>
           {/* Left: text content */}
           <div className="hero-text" style={{ maxWidth: 600, flex: "1 1 360px", minWidth: 0 }}>
-            {/* PhD banner */}
-            <div className={loaded ? "fade-up" : ""} style={{
-              fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.62rem",
-              color: "var(--accent-amber-dim)", letterSpacing: "0.12em", textTransform: "uppercase",
-              padding: "5px 12px",
-              border: "1px solid rgba(196, 162, 78, 0.2)",
-              borderRadius: 2,
-              display: "inline-block",
-              marginBottom: 20,
-            }}>
-              Seeking doctoral research positions · Entering class of 2027
-            </div>
-
             <div className={loaded ? "fade-up delay-1" : ""} style={{
               fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.68rem",
               color: "var(--text-dim)", letterSpacing: "0.14em", textTransform: "uppercase",
               marginBottom: 18,
             }}>
-              43.6591°N, 70.2568°W — Portland, Maine
+              43.6591°N, 70.2568°W · Portland, Maine
             </div>
 
             <h1 className={loaded ? "fade-up delay-2" : ""} style={{
@@ -645,19 +548,18 @@ export default function GeoPortfolio() {
               fontWeight: 400, fontStyle: "italic", color: "var(--accent-amber)",
               lineHeight: 1.5, marginBottom: 28,
             }}>
-              Mapping what connects — and what breaks.
+              Mapping what connects and what breaks.
             </p>
 
             <p className={loaded ? "fade-up delay-4" : ""} style={{
               fontSize: "1.02rem", color: "var(--text-muted)", maxWidth: 560, lineHeight: 1.85,
             }}>
-              I study how infrastructure systems depend on each other, and how those
-              hidden connections shape what happens when something breaks. From satellite
-              embeddings to power grids to rail networks, my work maps the
-              interdependencies that traditional analysis misses. Currently Co-Founder and GIS Lead
+              I study how infrastructure systems depend on each other, and what happens
+              to the rest when one part fails. The work runs from satellite embeddings
+              through power grids to rail networks. Currently Co-Founder and GIS Lead
               at <a href="https://enodia.us" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Enodia</a>,
               Research Associate at Northeastern University&apos;s <a href="https://sdslab.io" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>Sustainability and Data Sciences Lab</a>,
-              and Research Assistant in the <a href="https://geoai-earth-observation-research-group.github.io/website/" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>GeoAI and Earth Observation Research Group</a> at George Mason University.
+              and Research Assistant in the <a href="https://geoai-and-earth-observation.github.io/Website/" target="_blank" rel="noopener" className="footer-link" style={{ fontSize: "inherit" }}>GeoAI and Earth Observation Research Group</a> at George Mason University.
               {" "}
               <span style={{ color: "var(--text-dim)", fontSize: "0.9em" }}>
                 ({lastUpdated})
@@ -726,11 +628,11 @@ export default function GeoPortfolio() {
       </header>
 
       {/* ── Work Section ─────────────────────────────────── */}
-      <section id="work" className="section-padding" style={{ padding: "100px 10vw", position: "relative", zIndex: 1 }}>
-        <div style={{ textAlign: "center", marginBottom: 60 }}>
+      <section id="work" className="section-padding" style={{ padding: "44px 4vw", position: "relative", zIndex: 1 }}>
+        <div style={{ marginBottom: 20 }}>
           <h2 style={{
-            fontFamily: "'EB Garamond', serif", fontSize: "2rem", fontWeight: 500,
-            color: "var(--text-parchment)", marginBottom: 10,
+            fontFamily: "'EB Garamond', serif", fontSize: "1.9rem", fontWeight: 500,
+            color: "var(--text-parchment)", marginBottom: 8,
           }}>
             Work
           </h2>
@@ -740,234 +642,90 @@ export default function GeoPortfolio() {
           }}>
             Organized by research question, not employer
           </p>
-          <div style={{ display: "flex", justifyContent: "center", marginTop: 20 }}>
-            <ContourDivider />
-          </div>
         </div>
 
         {researchThemes.map((theme) => (
-          <div key={theme.id} style={{ marginBottom: 80 }}>
-            <div style={{ marginBottom: 32, maxWidth: 640 }}>
+          <div key={theme.id} style={{ marginBottom: 30 }}>
+            <div style={{ marginBottom: 12 }}>
               <div style={{
-                fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.63rem",
-                color: "var(--accent-amber-dim)", letterSpacing: "0.15em",
-                textTransform: "uppercase", marginBottom: 8,
+                fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.6rem",
+                color: theme.accent, letterSpacing: "0.14em",
+                textTransform: "uppercase", marginBottom: 2,
               }}>
                 {theme.numeral} · {theme.subtitle}
               </div>
               <h3 style={{
-                fontFamily: "'EB Garamond', serif", fontSize: "1.55rem", fontWeight: 500,
-                color: "var(--text-parchment)", marginBottom: 12,
+                fontFamily: "'EB Garamond', serif", fontSize: "1.3rem", fontWeight: 500,
+                color: "var(--text-parchment)", lineHeight: 1.25, marginBottom: 3,
               }}>
                 {theme.title}
               </h3>
-              <p style={{ fontSize: "0.95rem", color: "var(--text-muted)", lineHeight: 1.8 }}>
+              <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
                 {theme.description}
               </p>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {theme.projects.map((project, pi) => {
-                const cardKey = `${theme.id}-${pi}`;
-                const isExpanded = expandedCard === cardKey;
-                return (
-                <div key={pi} className="project-card"
-                  onClick={() => hasPreview(project.preview) && setExpandedCard(isExpanded ? null : cardKey)}
-                  style={{ cursor: hasPreview(project.preview) ? "pointer" : "default" }}
-                >
-                  <div className="card-header" style={{
-                    display: "flex", justifyContent: "space-between", alignItems: "flex-start",
-                    flexWrap: "wrap", gap: 8, marginBottom: 12,
+            <div>
+              {theme.projects.filter(isVisible).map((project, pi) => (
+                <div key={pi} className="work-item" style={{ borderLeftColor: theme.accent }}>
+                  <h4 style={{
+                    fontFamily: "'EB Garamond', serif", fontSize: "1.05rem", fontWeight: 600,
+                    color: "var(--text-parchment)", lineHeight: 1.3,
                   }}>
-                    <div>
-                      <h4 style={{
-                        fontFamily: "'EB Garamond', serif", fontSize: "1.18rem", fontWeight: 600,
-                        color: "var(--text-parchment)", marginBottom: 4,
-                      }}>
-                        {project.title}
-                      </h4>
-                      <div style={{ fontSize: "0.82rem", color: "var(--text-dim)" }}>
-                        {project.role} · {project.org}
-                      </div>
-                    </div>
-                    <div className="card-meta" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{
-                        fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.68rem",
-                        color: "var(--text-dim)",
-                      }}>
-                        {project.year}
-                      </span>
-                      <span className={`status-badge ${statusKind(project.status).cls}`}>
-                        {statusKind(project.status).label}
-                      </span>
-                    </div>
+                    {project.title}
+                  </h4>
+                  <div style={{ fontSize: "0.78rem", color: "var(--text-dim)", lineHeight: 1.4 }}>
+                    {project.role} · {project.org} · {project.year}
                   </div>
 
-                  <p style={{
-                    fontSize: "0.94rem", color: "var(--text-muted)", lineHeight: 1.8,
-                    marginBottom: 14,
-                  }}>
-                    {project.summary}
-                  </p>
+                  {/* Entries whose paper is linked carry linkOnly in
+                      app/content/work.js — the paper describes itself better
+                      than a blurb can, so they show title, role, links and
+                      status only. The note is suppressed with it below. */}
+                  {!project.linkOnly && (
+                    <p style={{
+                      fontSize: "0.88rem", color: "var(--text-muted)",
+                      lineHeight: 1.5, marginTop: 4,
+                    }}>
+                      {project.summary}
+                    </p>
+                  )}
 
-                  {project.note && (
+                  {!project.linkOnly && project.note && (
                     <p style={{
                       fontFamily: "'EB Garamond', serif", fontStyle: "italic",
-                      fontSize: "0.86rem", color: "var(--text-dim)", lineHeight: 1.7,
-                      borderLeft: "2px solid var(--border-subtle)",
-                      paddingLeft: 12, marginBottom: 14,
+                      fontSize: "0.82rem", color: "var(--text-dim)",
+                      lineHeight: 1.45, marginTop: 3,
                     }}>
                       {project.note}
                     </p>
                   )}
 
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
-                    {project.tags.map(tag => (
-                      <span key={tag} className="tag">{tag}</span>
+                  {/* Tag chips are deliberately not rendered — they made the
+                      entries read as busy. The `tags` arrays are kept in
+                      app/content/work.js, so restoring them is just putting
+                      this block back; the .tag CSS class is still defined. */}
+
+                  {/* Links and status share one row rather than stacking, which
+                      saves a line of height on every entry. */}
+                  <div style={{
+                    display: "flex", gap: 14, flexWrap: "wrap",
+                    alignItems: "baseline", marginTop: 5,
+                  }}>
+                    {(project.links || []).map((link, li) => (
+                      <a key={li} href={link.href} target="_blank" rel="noopener" className="ext-link">
+                        ↗ {link.label}
+                      </a>
                     ))}
-                  </div>
-
-                  {(project.links || []).length > 0 && (
-                    <div style={{ display: "flex", gap: 16, marginBottom: 6, flexWrap: "wrap" }}
-                      onClick={e => e.stopPropagation()}
-                    >
-                      {project.links.map((link, li) => (
-                        <a key={li} href={link.href} target="_blank" rel="noopener" className="ext-link">
-                          ↗ {link.label}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-
-                  <CoordLabel
-                    lat={project.coord.lat}
-                    lon={project.coord.lon}
-                    label={project.coord.label}
-                    note={project.coord.note}
-                  />
-
-                  <div style={{
-                    fontFamily: "'EB Garamond', serif", fontStyle: "italic",
-                    fontSize: "0.8rem", color: "var(--text-dim)", marginTop: 10,
-                  }}>
-                    {project.status}
-                  </div>
-
-                  {/* Expanded preview panel */}
-                  {hasPreview(project.preview) && (
-                  <div style={{
-                    maxHeight: isExpanded ? 500 : 0,
-                    opacity: isExpanded ? 1 : 0,
-                    overflow: "hidden",
-                    transition: "all 0.5s ease",
-                    marginTop: isExpanded ? 20 : 0,
-                  }}>
-                    <div style={{
-                      borderTop: "1px solid var(--border-subtle)",
-                      paddingTop: 20,
+                    <span style={{
+                      fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.58rem",
+                      color: "var(--text-dim)", letterSpacing: "0.04em",
                     }}>
-                      {/* Preview frame with corner marks */}
-                      <div style={{
-                        background: "rgba(26, 30, 27, 0.6)",
-                        border: "1px solid rgba(74, 94, 62, 0.25)",
-                        borderRadius: 3,
-                        padding: project.preview.type === "embed" ? 4 : 24,
-                        position: "relative",
-                        overflow: "hidden",
-                      }}>
-                        {/* Corner marks */}
-                        {[
-                          { top: 6, left: 6 }, { top: 6, right: 6 },
-                          { bottom: 6, left: 6 }, { bottom: 6, right: 6 },
-                        ].map((pos, i) => (
-                          <div key={i} style={{
-                            position: "absolute", ...pos, zIndex: 2,
-                            width: 12, height: 12,
-                            borderColor: "var(--accent-moss)",
-                            borderStyle: "solid", borderWidth: 0,
-                            ...(i === 0 ? { borderTopWidth: 1, borderLeftWidth: 1 } : {}),
-                            ...(i === 1 ? { borderTopWidth: 1, borderRightWidth: 1 } : {}),
-                            ...(i === 2 ? { borderBottomWidth: 1, borderLeftWidth: 1 } : {}),
-                            ...(i === 3 ? { borderBottomWidth: 1, borderRightWidth: 1 } : {}),
-                            opacity: 0.5,
-                          }} />
-                        ))}
-
-                        {project.preview.type === "embed" ? (
-                          /* Live embed (e.g. AlphaEarth dashboard) */
-                          <div style={{ position: "relative" }}>
-                            <iframe
-                              src={project.links.find(l => l.label === "Live App")?.href || project.links[0]?.href}
-                              title={project.title}
-                              loading="lazy"
-                              style={{
-                                width: "100%", height: 360, border: "none",
-                                borderRadius: 2, display: "block",
-                                filter: "brightness(0.95) saturate(0.9)",
-                              }}
-                            />
-                            <div style={{
-                              position: "absolute", bottom: 0, left: 0, right: 0,
-                              background: "linear-gradient(transparent, rgba(26,30,27,0.85))",
-                              padding: "28px 16px 10px",
-                              display: "flex", justifyContent: "flex-end",
-                            }}>
-                              <a
-                                href={project.links.find(l => l.label === "Live App")?.href || project.links[0]?.href}
-                                target="_blank"
-                                rel="noopener"
-                                className="ext-link"
-                                onClick={e => e.stopPropagation()}
-                                style={{ fontSize: "0.7rem" }}
-                              >
-                                ↗ Open in new window
-                              </a>
-                            </div>
-                          </div>
-                        ) : (
-                          /* Actual image. hasPreview() guarantees src is set. */
-                          <div style={{ textAlign: "center" }}>
-                            <img
-                              src={project.preview.src}
-                              alt={project.preview.hint}
-                              style={{
-                                maxWidth: "100%", maxHeight: 320,
-                                borderRadius: 2, display: "block", margin: "0 auto",
-                                filter: "saturate(0.85) brightness(0.95) sepia(0.08)",
-                              }}
-                            />
-                            <div style={{
-                              fontFamily: "'IBM Plex Mono', monospace",
-                              fontSize: "0.58rem", color: "var(--text-dim)",
-                              letterSpacing: "0.1em", textTransform: "uppercase",
-                              marginTop: 10,
-                            }}>
-                              {project.preview.hint}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                      {project.status}
+                    </span>
                   </div>
-                  )}
-
-                  {/* Expand indicator — only for previewable projects */}
-                  {hasPreview(project.preview) && (
-                  <div style={{
-                    textAlign: "center", marginTop: 12,
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: "0.55rem",
-                    color: "var(--text-dim)",
-                    letterSpacing: "0.1em",
-                    opacity: 0.6,
-                    transition: "opacity 0.3s",
-                  }}>
-                    {isExpanded ? "▲ Collapse" : "▼ Preview"}
-                  </div>
-                  )}
                 </div>
-                );
-              })}
+              ))}
             </div>
           </div>
         ))}
@@ -975,40 +733,40 @@ export default function GeoPortfolio() {
 
       {/* ── Presentations Section ──────────────────────────── */}
       <section id="presentations" className="section-padding" style={{
-        padding: "80px 10vw", position: "relative", zIndex: 1,
+        padding: "40px 4vw", position: "relative", zIndex: 1,
         borderTop: "1px solid var(--border-subtle)",
       }}>
-        <div style={{ maxWidth: 640, marginBottom: 40 }}>
+        <div style={{ marginBottom: 14 }}>
           <div style={{
             fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.63rem",
             color: "var(--accent-amber-dim)", letterSpacing: "0.15em",
-            textTransform: "uppercase", marginBottom: 8,
+            textTransform: "uppercase", marginBottom: 2,
           }}>
             Talks & Events
           </div>
           <h2 style={{
-            fontFamily: "'EB Garamond', serif", fontSize: "1.55rem", fontWeight: 500,
-            color: "var(--text-parchment)", marginBottom: 12,
+            fontFamily: "'EB Garamond', serif", fontSize: "1.3rem", fontWeight: 500,
+            color: "var(--text-parchment)", lineHeight: 1.25, marginBottom: 3,
           }}>
             Presentations
           </h2>
-          <p style={{ fontSize: "0.95rem", color: "var(--text-muted)", lineHeight: 1.8 }}>
-            Conference talks, invited presentations, and events organized.
+          <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+            Talks given and events organized.
           </p>
         </div>
 
-        <div style={{ maxWidth: 680 }}>
+        <div>
           {presentations.map((talk, i) => (
             <div key={i} className="talk-item">
               <div className={`talk-marker ${talk.role === "Organizer & MC" ? "talk-marker-organizer" : ""}`} />
               <div style={{ flex: 1 }}>
                 <div style={{
                   fontFamily: "'EB Garamond', serif", fontSize: "1.05rem", fontWeight: 500,
-                  color: "var(--text-parchment)", lineHeight: 1.45, marginBottom: 5,
+                  color: "var(--text-parchment)", lineHeight: 1.3, marginBottom: 1,
                 }}>
                   {talk.title}
                 </div>
-                <div style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: 6 }}>
+                <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.4, marginBottom: 2 }}>
                   {talk.role} · {talk.venue}
                 </div>
                 <div style={{
@@ -1023,13 +781,13 @@ export default function GeoPortfolio() {
                 {talk.note && (
                   <p style={{
                     fontSize: "0.88rem", color: "var(--text-muted)",
-                    lineHeight: 1.7, marginTop: 8,
+                    lineHeight: 1.45, marginTop: 3,
                   }}>
                     {talk.note}
                   </p>
                 )}
                 {(talk.links || []).length > 0 && (
-                  <div style={{ display: "flex", gap: 16, marginTop: 8, flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", gap: 14, marginTop: 4, flexWrap: "wrap" }}>
                     {talk.links.map((link, li) => (
                       <a key={li} href={link.href} target="_blank" rel="noopener" className="ext-link">
                         ↗ {link.label}
@@ -1045,32 +803,34 @@ export default function GeoPortfolio() {
 
       {/* ── Instruments Section ────────────────────────────── */}
       <section id="instruments" className="section-padding" style={{
-        padding: "80px 10vw", position: "relative", zIndex: 1,
+        padding: "40px 4vw", position: "relative", zIndex: 1,
         borderTop: "1px solid var(--border-subtle)",
       }}>
-        <div style={{ maxWidth: 640, marginBottom: 40 }}>
+        <div style={{ marginBottom: 14 }}>
           <div style={{
             fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.63rem",
             color: "var(--accent-amber-dim)", letterSpacing: "0.15em",
-            textTransform: "uppercase", marginBottom: 8,
+            textTransform: "uppercase", marginBottom: 2,
           }}>
             Tools & Methods
           </div>
           <h2 style={{
-            fontFamily: "'EB Garamond', serif", fontSize: "1.55rem", fontWeight: 500,
-            color: "var(--text-parchment)", marginBottom: 12,
+            fontFamily: "'EB Garamond', serif", fontSize: "1.3rem", fontWeight: 500,
+            color: "var(--text-parchment)", lineHeight: 1.25, marginBottom: 3,
           }}>
             Instruments I Build
           </h2>
-          <p style={{ fontSize: "0.95rem", color: "var(--text-muted)", lineHeight: 1.8 }}>
-            Software and pipelines developed in the course of research:
-            tools for automating geospatial workflows, integrating data sources,
-            and making information accessible.
+          <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+            Software and pipelines built in the course of research. Listed here
+            once the source is public.
           </p>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {toolsAndMethods.map((tool, i) => (
+        {/* Only instruments with a public source are listed. Entries in
+            app/content/instruments.js whose `link` is null stay in the file
+            and appear here as soon as one is filled in. */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {toolsAndMethods.filter(tool => tool.link).map((tool, i) => (
             <div key={i} className="tool-item">
               <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
                 <span style={{
@@ -1091,7 +851,7 @@ export default function GeoPortfolio() {
                   <a href={tool.link} target="_blank" rel="noopener" className="ext-link">↗ Source</a>
                 )}
               </div>
-              <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginTop: 4, lineHeight: 1.7 }}>
+              <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", marginTop: 1, lineHeight: 1.45 }}>
                 {tool.desc}
               </p>
             </div>
@@ -1101,26 +861,26 @@ export default function GeoPortfolio() {
 
       {/* ── About / Footer ─────────────────────────────────── */}
       <footer id="about" className="section-padding" style={{
-        padding: "80px 10vw 60px", position: "relative", zIndex: 1,
+        padding: "40px 4vw 28px", position: "relative", zIndex: 1,
         borderTop: "1px solid var(--border-subtle)",
       }}>
         <div className="footer-grid" style={{
           display: "flex", justifyContent: "space-between",
-          gap: 80, flexWrap: "wrap",
+          gap: 40, flexWrap: "wrap",
         }}>
           <div style={{ flex: "1 1 340px", maxWidth: 480 }}>
             <h2 style={{
-              fontFamily: "'EB Garamond', serif", fontSize: "1.4rem", fontWeight: 500,
-              color: "var(--text-parchment)", marginBottom: 16,
+              fontFamily: "'EB Garamond', serif", fontSize: "1.3rem", fontWeight: 500,
+              color: "var(--text-parchment)", lineHeight: 1.25, marginBottom: 6,
             }}>
               About
             </h2>
-            <p style={{ fontSize: "0.94rem", color: "var(--text-muted)", lineHeight: 1.8, marginBottom: 12 }}>
-              BSc in Data Science & Business Administration from Northeastern University (2025). 
-              Currently based in Maine, working at the intersection of GIS, earth observation, machine learning, artificial intelligence, 
-              and infrastructure resilience.
+            <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>
+              BSc in Data Science and Business Administration from Northeastern University (2025).
+              I live in Maine and work on GIS, earth observation, machine learning, and
+              infrastructure resilience.
             </p>
-            <p style={{ fontSize: "0.94rem", color: "var(--text-muted)", lineHeight: 1.8, marginBottom: 12 }}>
+            <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>
               Eagle Scout. 2024 Northeastern University GIS Day organizer. Currently learning 
               French, Dutch, and Mandarin Chinese. Lover of maps, music, and the outdoors. Persistent user of the Oxford comma.
             </p>
@@ -1129,12 +889,12 @@ export default function GeoPortfolio() {
           {/* Contact - right aligned */}
           <div className="footer-contact" style={{ flex: "0 0 auto", textAlign: "right" }}>
             <h2 style={{
-              fontFamily: "'EB Garamond', serif", fontSize: "1.4rem", fontWeight: 500,
-              color: "var(--text-parchment)", marginBottom: 16,
+              fontFamily: "'EB Garamond', serif", fontSize: "1.3rem", fontWeight: 500,
+              color: "var(--text-parchment)", lineHeight: 1.25, marginBottom: 6,
             }}>
               Contact
             </h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 3, alignItems: "flex-end" }}>
               {contactItems.map(item => (
                 <div key={item.label} style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
                   <span style={{
@@ -1153,17 +913,14 @@ export default function GeoPortfolio() {
           </div>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 56 }}>
-          <ContourDivider />
-        </div>
-
         <div style={{
-          textAlign: "center", marginTop: 20,
+          borderTop: "1px solid var(--border-subtle)", marginTop: 26, paddingTop: 14,
+          textAlign: "center",
           fontFamily: "'IBM Plex Mono', monospace", fontSize: "0.58rem",
           color: "var(--text-dim)", letterSpacing: "0.1em",
         }}>
           <CompassRose size={16} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 8, opacity: 0.35 }} />
-          Built with care in Maine · 2026
+          Built in Maine · 2026
         </div>
       </footer>
     </>
